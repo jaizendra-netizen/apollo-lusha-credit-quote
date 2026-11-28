@@ -1,0 +1,25 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "json"
+require_relative "../lib/apollo_lusha_quote"
+
+o = { phones: 0, found: 1.0, months: 1, billing: :annual }
+OptionParser.new do |op|
+  op.banner = "usage: apollo-lusha-credit-quote --people N [--phones N] [--found 0.8] [--months N] [--billing annual|monthly] [--json]"
+  op.on("--people N", Integer, "people to enrich") { |v| o[:people] = v }
+  op.on("--phones N", Integer, "how many of them you also want a phone for") { |v| o[:phones] = v }
+  op.on("--found R", Float, "share of people the vendor finds (a miss is not charged), default 1.0") { |v| o[:found] = v }
+  op.on("--months N", Integer, "months the job is spread over, default 1") { |v| o[:months] = v }
+  op.on("--billing B", %w[annual monthly]) { |v| o[:billing] = v.to_sym }
+  op.on("--json") { o[:json] = true }
+end.parse!
+
+abort "need --people N" unless o[:people]
+begin
+  q = ApolloLushaQuote.quote(ApolloLushaQuote::Job.new(**o.slice(:people, :phones, :found, :months, :billing)))
+rescue ArgumentError => e
+  abort "error: #{e.message}"
+end
+puts o[:json] ? JSON.pretty_generate(q) : ApolloLushaQuote.render(q)
