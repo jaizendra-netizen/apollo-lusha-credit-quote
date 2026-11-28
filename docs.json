@@ -1,0 +1,10 @@
+{
+  "name": "apollo-lusha-credit-quote",
+  "description": "Ruby CLI: credits, seats, plan cost and API calls to enrich a list on Apollo or Lusha, from the published rules on the OneGTMLab comparison page.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
